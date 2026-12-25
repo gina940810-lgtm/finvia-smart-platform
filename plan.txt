@@ -1,0 +1,127 @@
+FINVIA - SYSTEM DESIGN AND LOGIC OVERVIEW
+==========================================
+
+1. PURPOSE
+Finvia is a web app (installable as a phone app) that helps small businesses
+(SMEs) see their cash position. A visitor uploads a bank statement,
+and Finvia shows a 30-day cash forecast, spending categories, possible tax
+signals, and a consent-based financing referral. Finvia does not approve loans.
+This version is a public demo with no login.
+
+2. SYSTEM ARCHITECTURE
+
+  Browser (frontend: HTML, CSS, JavaScript)
+        |
+        |  HTTPS requests to /api/...
+        v
+  FastAPI backend (Python)
+        |
+        |  reads and analyses uploaded files (pandas)
+        v
+  In-memory workspace per visitor  +  temporary uploads/ folder
+
+  Hosting: one Docker container on AWS (Amazon ECS, Express Mode).
+    Deployment: GitHub Actions runs the tests and builds the image. Deployment
+  to AWS is manual (git pull, docker build, docker push to ECR, then Update
+  service in ECS) because the organisation's AWS policy blocks automatic
+  login from GitHub.
+
+3. COMPONENTS
+
+3.1 Frontend (frontend/)
+  - index.html, app.css, app.js: the single-page app (dashboard, cash flow
+    forecast, documents, tax signals, upload sheet, referral).
+  - app.js also shows the opening animation and sends all requests to the
+    backend.
+  - manifest.webmanifest and service-worker.js make it installable as an app.
+  - The frontend is served by the backend from the same server, so no
+    cross-origin setup is needed.
+
+3.2 Backend (backend/)
+  - main.py: creates the FastAPI app, security headers, API endpoints, upload
+    handling, per-visitor workspaces, and serves the frontend.
+  - analysis.py: reads the statement and builds the dashboard and tax report.
+  - tests/: automated tests (pytest).
+
+3.3 External services
+  - AWS ECS: runs the container. GitHub Actions: tests and builds (deployment to AWS is manual).
+
+4. API ENDPOINTS
+  GET  /health, /api/health   Server status
+  GET  /api/dashboard         Cash forecast data
+  POST /api/upload            Upload and analyse a statement
+  GET  /api/tax-report        Tax signal report
+  POST /api/referral          Financing referral request, needs consent
+
+5. MAIN LOGIC FLOWS
+
+5.1 Opening the app
+  1. The opening animation plays on the first visit.
+  2. The dashboard loads with sample data. No login is needed.
+
+5.2 Upload and forecast
+  1. The user chooses a file (CSV, XLSX, XLS, PDF, PNG, JPG; maximum 10 MB).
+  2. The backend checks the file type and size, and saves the file with a
+     random name in uploads/. Oversized or wrong files are rejected.
+  3. analysis.py reads the transactions and works out the opening balance,
+     money in and money out, spending categories, and repeating payments.
+  4. It builds a 30-day projected balance, with a low and high range, and
+     summaries for 7, 14 and 30 days. It also finds the lowest balance and
+     the first day the balance goes below the cash buffer (RM 15,000).
+  5. It adds tax signals found in transaction descriptions (for example
+     equipment purchases and software subscriptions).
+  6. The result is stored in that visitor's workspace and sent to the frontend,
+     which draws the charts and lists.
+  7. If the file cannot be understood, the user gets a clear message instead
+     of an error.
+  8. The uploaded file is deleted after processing.
+  Before any upload, the dashboard shows sample (demo) data.
+
+5.3 Separate data for each visitor
+  - Each browser gets a random ID in an HttpOnly cookie, and its own workspace.
+    One visitor never sees another visitor's data.
+  - Workspaces are capped at 500 visitors in memory.
+
+5.4 Financing referral
+  - The user must tick consent first. The backend refuses without consent.
+  - Currently it returns a confirmation message only. Finvia does not approve
+    loans; a participating bank makes the final decision.
+
+6. SECURITY
+  - No accounts or passwords. No API keys are needed.
+  - The visitor cookie is HttpOnly, and Secure on HTTPS.
+  - Uploaded files are deleted after processing.
+  - Only the frontend/ folder is public. Source code, uploads and the
+    Dockerfile are never served (checked by tests).
+  - Security headers (Content-Security-Policy, X-Frame-Options, nosniff) are
+    added to every response, and API responses are not cached.
+  - File uploads are limited by type and size.
+
+7. TESTING AND DEPLOYMENT
+  - pytest tests check parsing of different statement formats, the forecast,
+    upload limits, hidden source files, per-visitor data and file clean-up.
+  - GitHub Actions workflow "Test, build and deploy Finvia (ECS Express Mode)"
+    runs the tests first. Only if they pass, it builds the Docker image.
+    The deploy job is currently disabled (if: false), so each release is
+    deployed manually: git pull, docker build, docker push, Update service.
+  - No environment variables are required.
+
+8. TECHNOLOGIES
+  Frontend: HTML, CSS, JavaScript, SVG charts, Progressive Web App
+  Backend: Python, FastAPI, pandas, Uvicorn
+  Testing: pytest
+  Deployment: Docker, Amazon ECS (Express Mode); GitHub Actions for tests
+
+9. LIMITATIONS AND FUTURE WORK
+  - Visitor data is kept in memory, so it is lost when the server restarts.
+    Next step: store workspaces in a database table, with user accounts.
+  - The forecast and tax signals are estimates for guidance, not financial
+    or tax advice.
+  - The referral request is not yet saved or sent to a bank.
+
+10. BUILD STEPS
+  - Set up the project and FastAPI skeleton
+  - Build upload and statement analysis
+  - Build the frontend dashboard
+  - Add tests
+  - Deploy with Docker and AWS (GitHub Actions runs tests; deployment is manual)

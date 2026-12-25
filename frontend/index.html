@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#2124a0">
+  <meta name="description" content="Finvia — SME cash-flow forecasting, tax incentive signals and financing referrals.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Finvia">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Finvia — SME Finance</title>
+  <style>html,body{background:#dfeeff}</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/app.css?v=25">
+  <style>#app:not(.ready){display:none!important}</style>
+</head>
+<body>
+  <div class="intro" id="intro">
+    <div class="in-c"><img class="in-mark" src="/finvia-mark.png" alt=""><img class="in-word" src="/finvia-word.png" alt="Finvia"></div>
+    <p class="in-tag">Your cash, seen 30 days ahead.</p>
+    <div class="in-bar"><i></i></div>
+    <button class="in-skip" type="button" id="skip" aria-label="Skip intro">Skip</button>
+  </div>
+    <script>try{if(sessionStorage.getItem('finviaIntro')==='1')document.getElementById('intro').remove()}catch(e){}</script>
+  <div id="app" class="app">
+    <header class="app-header">
+      <div class="brand"><img src="/icon-512.png" alt="Finvia"><div><strong>Finvia</strong><span>SME Finance</span></div></div>
+      <button class="header-icon" id="bellBtn" aria-label="Notifications"><span class="bell" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><i id="notifDot"></i></button>
+    </header>
+
+    <main>
+      <section class="screen active" data-screen="home">
+        <div class="greeting"><div><p class="eyebrow" id="todayLabel">FINVIA</p><h1 id="greeting">Good morning</h1><p>Here is where your cash is heading.</p></div><button class="avatar" id="profileBtn">SME</button></div>
+
+        <div class="home-grid">
+          <div class="hg-cash">
+            <section class="cash-card" id="cashCard" role="button" tabindex="0" aria-label="Open available cash details">
+              <div class="cash-card-top"><span>Available cash</span><button id="refreshBtn" class="mini-icon" aria-label="Refresh">↻</button></div>
+              <strong id="cashValue">RM 48,600</strong>
+              <div class="cash-status"><span class="status-dot"></span><span id="cashStatus">Healthy today</span><span class="divider">•</span><span id="cashAsOf">30-day view</span></div>
+              <div class="mini-chart" id="miniChart" aria-label="30-day cash forecast"></div>
+              <div class="cash-more"><span>See where it came from and went</span><span aria-hidden="true">›</span></div>
+            </section>
+          </div>
+          <div class="hg-attn">
+            <button class="attention-card" id="attentionBtn">
+              <span class="attention-icon">!</span><span class="attention-copy"><b id="attentionTitle">Potential cash gap ahead</b><small id="attentionText">Finvia sees a low-cash window before expected customer payments.</small></span><span class="chevron">›</span>
+            </button>
+          </div>
+          <div class="hg-quick">
+            <div class="section-head"><h2>Quick actions</h2><button class="text-btn" id="seeAllBtn">See all</button></div>
+            <div class="quick-grid">
+              <button class="quick-card" data-action="upload"><span class="quick-icon blue">＋</span><b>Upload</b><small>Statement or receipt</small></button>
+              <button class="quick-card" data-action="forecast"><span class="quick-icon purple">↗</span><b>Cash flow</b><small>7–30 day outlook</small></button>
+              <button class="quick-card" data-action="tax"><span class="quick-icon pink">✓</span><b>Tax signals</b><small>Review opportunities</small></button>
+              <button class="quick-card" data-action="finance"><span class="quick-icon navy">$</span><b>Financing</b><small>Explore referral</small></button>
+            </div>
+          </div>
+          <div class="hg-act">
+            <div class="section-head"><h2>Coming up</h2><button class="text-btn" data-nav="cashflow">Full outlook</button></div>
+            <div class="activity-list" id="homeActivity"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="cashflow">
+        <div class="page-title"><p class="eyebrow">CASH FLOW</p><h1>Your cash outlook</h1><p>See when money may come in, go out and where a gap could appear.</p></div>
+        <div class="segmented" role="tablist" aria-label="Forecast window"><button class="active" data-days="7">7 days</button><button data-days="14">14 days</button><button data-days="30">30 days</button></div>
+        <div class="cf-grid">
+          <div class="cf-main">
+            <section class="white-card cf-card">
+              <div class="cf-hero">
+                <div><span class="muted" id="cfHeroLabel">Projected balance in 7 days</span><strong id="cfHeroValue">RM 0</strong><span class="cf-delta" id="cfHeroDelta"></span></div>
+                <span class="pill warn" id="lowPill">Watch</span>
+              </div>
+              <div class="large-chart" id="largeChart"></div>
+              <div class="chart-legend"><span><i class="lg-line"></i>Expected balance</span><span><i class="lg-band"></i>Likely range</span><span><i class="lg-buf"></i>Cash buffer</span><span><i class="lg-in"></i>Money in</span><span><i class="lg-out"></i>Money out</span></div>
+              <p class="chart-note" id="forecastNote">Estimated from the current workspace transaction history.</p>
+            </section>
+            <section class="white-card"><div class="card-title"><h2>Week by week</h2><span class="muted" id="weekRange">Net change</span></div><div class="week-bars" id="weekBars"></div></section>
+          </div>
+          <div class="cf-side">
+            <div class="metric-grid">
+              <div class="metric"><span>Money in</span><b id="inflowMetric" class="pos">RM 0</b></div>
+              <div class="metric"><span>Money out</span><b id="outflowMetric" class="neg">RM 0</b></div>
+              <div class="metric"><span>Net change</span><b id="netMetric">RM 0</b></div>
+              <div class="metric"><span>Lowest point</span><b id="lowBalance">RM 0</b><em id="lowDayMetric"></em></div>
+            </div>
+            <section class="white-card"><div class="card-title"><h2>What this means</h2></div><div class="insight-list" id="insightList"></div></section>
+          </div>
+        </div>
+        <section class="white-card"><div class="card-title"><h2>Upcoming payments</h2><span class="muted" id="eventRange">Next 7 days</span></div><div class="event-list" id="eventList"></div></section>
+        <section class="finance-banner" id="financeBanner"><div><span class="eyebrow">FINANCING WINDOW</span><h2>Plan before the gap arrives.</h2><p>If your projected cash falls below the buffer, you can choose to request a referral to a participating bank. The bank makes the final decision.</p></div><button class="primary" data-action="finance">Review options</button></section>
+      </section>
+
+      <section class="screen" data-screen="documents">
+        <div class="page-title"><p class="eyebrow">DOCUMENTS</p><h1>Your finance folder</h1><p>Keep statements, invoices and receipts together for review.</p></div>
+        <button class="upload-hero" data-action="upload"><span class="upload-symbol">↑</span><div><b>Upload a document</b><small>CSV, XLSX, PDF, JPG or PNG</small></div><span>›</span></button>
+        <div class="filter-row"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="statement">Statements</button><button class="filter" data-filter="invoice">Invoices</button><button class="filter" data-filter="receipt">Receipts</button></div>
+        <div class="document-list" id="documentList"></div>
+      </section>
+
+      <section class="screen" data-screen="tax">
+        <div class="page-title"><p class="eyebrow">TAX CENTRE</p><h1>Tax incentive signals</h1><p>Finvia highlights expenses that may be relevant. It does not confirm eligibility.</p></div>
+        <div class="tax-summary"><div><span>Signals</span><b id="signalCount">2</b></div><div><span>Documents ready</span><b id="docCount">2</b></div><div><span>Report</span><b>Available</b></div></div>
+        <div class="signal-list" id="signalList"></div>
+        <button class="white-card report-button" id="reportBtn"><span class="report-icon">▤</span><div><b>Annual Tax-Incentive Report</b><small>Review signals, supporting documents and next steps.</small></div><span>›</span></button>
+        <div class="disclaimer"><b>Important</b><p>Signals are indicative only. Final eligibility and claims depend on current Malaysian tax rules and the relevant authority.</p></div>
+      </section>
+
+      <section class="screen" data-screen="finance">
+        <div class="page-title"><p class="eyebrow">FINANCING</p><h1>Financing opportunity</h1><p>Finvia can prepare a referral when your forecast shows a potential cash shortfall.</p></div>
+        <section class="finance-card"><span class="eyebrow">PROJECTED GAP</span><strong id="gapValue">RM 3,850</strong><div class="gap-row"><span>Lowest point</span><b id="gapDay">Day 19</b></div><div class="gap-row"><span>Estimated buffer</span><b><span class="buffer-val">RM 15,000</span></b></div></section>
+        <section class="white-card"><h2>How it works</h2><ol class="steps"><li><span>1</span><div><b>Review the forecast</b><small>Finvia shows the projected gap and timing.</small></div></li><li><span>2</span><div><b>Give consent</b><small>You choose whether to request a referral.</small></div></li><li><span>3</span><div><b>Partner bank reviews</b><small>The bank independently approves or declines financing.</small></div></li></ol></section>
+        <section class="consent-card"><label class="check"><input type="checkbox" id="consent"><span></span><p>I consent to Finvia submitting a financing referral request to a participating bank.</p></label><button class="primary full" id="referralBtn">Request referral</button><p class="fineprint">Finvia does not approve loans or guarantee financing.</p></section>
+      </section>
+
+      <section class="screen" data-screen="more">
+        <div class="page-title"><p class="eyebrow">MORE</p><h1>Finvia settings</h1><p>Manage your workspace and app preferences.</p></div>
+        <div class="settings-list"><button><span>Business profile</span><b>SME workspace ›</b></button><button><span>Notifications</span><b>On ›</b></button><button id="installBtn"><span>Install Finvia</span><b>Add to home screen ›</b></button><button id="aboutBtn"><span>About Finvia</span><b>Prototype ›</b></button></div>
+        <div class="brand-note"><img src="/icon-512.png" alt="Finvia icon"><div><b>Finvia</b><small>Your cash, seen 30 days ahead.</small></div></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-nav="home">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10.8 12 3.5l8.5 7.3v9.2a1 1 0 0 1-1 1h-5v-5.5h-5V21h-5a1 1 0 0 1-1-1z"/></svg></span><small>Home</small>
+      </button>
+      <button class="nav-item" data-nav="cashflow">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18V9M9.3 18v-5M14.7 18V6M20 18v-9"/></svg></span><small>Cash flow</small>
+      </button>
+      <button class="fab" id="fab" aria-label="Create or upload"><span>＋</span></button>
+      <button class="nav-item" data-nav="documents">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h7.5L19 8v12.5H7zM14 3.5V8h5M10 12h6M10 15.5h6"/></svg></span><small>Docs</small>
+      </button>
+      <button class="nav-item" data-nav="tax">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span><small>Tax</small>
+      </button>
+    </nav>
+  </div>
+
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <section class="sheet" id="uploadSheet" aria-hidden="true"><div class="sheet-handle"></div><button class="sheet-close" data-close="uploadSheet">×</button><p class="eyebrow">NEW DOCUMENT</p><h2>What do you want to upload?</h2><p class="muted">Finvia will store the document and analyse supported transaction files.</p><label class="dropzone" for="fileInput"><span class="drop-icon">↑</span><b id="fileLabel">Choose a file</b><small>CSV, XLSX, PDF, JPG or PNG · max 10 MB</small></label><input id="fileInput" type="file" accept=".csv,.xlsx,.xls,.pdf,.jpg,.jpeg,.png" hidden><div class="selected" id="selectedFile">No file selected</div><button class="primary full" id="uploadSubmit">Analyse with Finvia</button><p class="upload-message" id="uploadMessage" role="status" aria-live="polite"></p></section>
+  <section class="sheet sheet-lg" id="cashSheet" aria-hidden="true"><div class="sheet-handle"></div><button class="sheet-close" data-close="cashSheet" aria-label="Close">×</button>
+    <p class="eyebrow">AVAILABLE CASH</p>
+    <div class="cs-top"><strong id="csValue">RM 0</strong><span class="cs-delta" id="csDelta"></span></div>
+    <p class="muted" id="csAsOf"></p>
+    <div class="cs-chart" id="csChart"></div>
+    <div class="cs-stats" id="csStats"></div>
+    <h3 class="cs-h">Last 30 days</h3><div id="csFlow" class="cs-flow"></div>
+    <h3 class="cs-h">Where the money went</h3><div id="csCats" class="cs-cats"></div>
+    <h3 class="cs-h">Recent transactions</h3><div id="csRecent" class="event-list"></div>
+    <div class="cs-actions"><button class="primary" id="csForecast">See forecast</button><button class="secondary" id="csUpload">Upload statement</button></div>
+  </section>
+  <section class="sheet" id="reportSheet" aria-hidden="true"><div class="sheet-handle"></div><button class="sheet-close" data-close="reportSheet">×</button><p class="eyebrow">REPORT</p><h2>Annual Tax-Incentive Report</h2><p class="muted">Indicative signals from the current workspace.</p><div id="reportBody" class="report-body"></div><button class="secondary full" data-close="reportSheet">Close</button></section>
+  <section class="sheet" id="notifySheet" aria-hidden="true"><div class="sheet-handle"></div><button class="sheet-close" data-close="notifySheet">×</button><p class="eyebrow">NOTIFICATIONS</p><h2>What needs your attention</h2><div class="notification-item"><span class="attention-icon">!</span><div><b>Potential cash gap</b><small id="notifGapText">Your projected balance may fall below the buffer around day 19.</small></div></div><div class="notification-item"><span class="quick-icon pink">✓</span><div><b>Tax incentive signal</b><small>Software subscriptions may be relevant to a digital expense incentive.</small></div></div></section>
+    <section class="sheet sheet-ios" id="iosInstallSheet" aria-hidden="true"><div class="sheet-handle"></div><button class="sheet-close" data-close="iosInstallSheet" aria-label="Close">×</button>
+    <p class="eyebrow">INSTALL</p><h2>Add Finvia to your Home Screen</h2>
+    <p class="muted">iPhone doesn't allow one-tap install, so it takes three quick steps:</p>
+    <p class="ios-warn" id="iosNotSafari" hidden>For the smoothest install, open this page in Safari first.</p>
+    <ol class="ios-steps">
+      <li><span class="ios-n">1</span><div><b id="iosStep1Title">Tap ⋯, then Share</b><small id="iosShareHint">The ⋯ button is at the bottom-right of Safari. Choose Share from the menu.</small></div><span class="ios-ic" id="iosStep1Icon"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></span></li>
+      <li><span class="ios-n">2</span><div><b>Tap “Add to Home Screen”</b><small>Scroll down in the share sheet. If you don't see it, tap “View More”.</small></div><span class="ios-ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span></li>
+      <li><span class="ios-n">3</span><div><b>Tap “Add”</b><small>Finvia will appear on your Home Screen like a normal app.</small></div><span class="ios-ic ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></li>
+    </ol>
+    <button class="secondary full" data-close="iosInstallSheet">Got it</button>
+  </section>
+  <div class="ios-arrow" id="iosArrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v15M5.5 12.5L12 19l6.5-6.5"/></svg><span id="iosArrowLabel">Tap ⋯</span></div>
+  <div class="toast" id="toast"></div>
+  <script src="/app.js?v=20"></script>
+</body>
+</html>
